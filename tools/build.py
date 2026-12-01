@@ -104,7 +104,14 @@ def main():
     slugs = sorted(f[len('ds-gallery='):-5] for f in os.listdir(os.path.join(SRC, '_q')) if f.startswith('ds-gallery='))
     for sl in slugs:
         wr('projects/%s/index.html' % sl, wp_page(rd('_q/ds-gallery=%s.html' % sl)))
-    wr('about/index.html', wp_page(rd('_q/page_id=49.html')))
+    about = wp_page(rd('_q/page_id=49.html'))
+    for old, new in (
+        ('끼룩 스튜디오 디렉터.', '<a href="https://kkirukstudio.com/">끼룩 스튜디오</a> 디렉터.'),
+        ('Creative Director at kkiruk studio.', 'Creative Director at <a href="https://kkirukstudio.com/">kkiruk studio</a>.'),
+    ):
+        assert about.count(old) == 1, old
+        about = about.replace(old, new)
+    wr('about/index.html', about)
 
     wr('press/index.html', press_index(rd('press/index.html')))
     for n in ('james_spring', 'james_summer', 'credits'):
